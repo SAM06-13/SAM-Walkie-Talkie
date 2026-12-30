@@ -3,6 +3,7 @@ WORKDIR /app
 COPY package.json tsconfig.base.json ./
 COPY packages/protocol ./packages/protocol
 COPY apps/backend ./apps/backend
+RUN node -e "const fs=require('fs'),p=JSON.parse(fs.readFileSync('package.json','utf8'));p.workspaces=['packages/protocol','apps/backend'];fs.writeFileSync('package.json',JSON.stringify(p,null,2));"
 RUN npm install --workspaces --include-workspace-root=false
 RUN npm --workspace=@sam/protocol run build && npm --workspace=@sam/backend run build
 
