@@ -82,9 +82,15 @@ jobs:
       - run: npm run build:protocol
       - name: Generate Xcode Project & Install CocoaPods
         working-directory: apps/mobile/ios
+        env:
+          IOS_GOOGLE_PLIST_B64: ${{ secrets.IOS_GOOGLE_SERVICE_INFO_PLIST_B64 }}
         run: |
+          set -euo pipefail
+          if [ -n "${IOS_GOOGLE_PLIST_B64:-}" ]; then
+            echo "$IOS_GOOGLE_PLIST_B64" | base64 -d > SamWalkieTalkie/GoogleService-Info.plist
+          fi
           brew install xcodegen
-          xcodegen generate
+          xcodegen generate --spec project.yml
           pod install --repo-update
       - name: Import Apple Signing Certificate & Provisioning Profiles
         env:

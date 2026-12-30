@@ -5,6 +5,14 @@ options:
     iOS: "16.0"
   usesTabs: false
 
+schemes:
+  SamWalkieTalkie:
+    build:
+      targets:
+        SamWalkieTalkie: all
+    archive:
+      config: Release
+
 targets:
   SamWalkieTalkie:
     type: application
@@ -15,23 +23,22 @@ targets:
         excludes:
           - "Info.plist"
           - "*.entitlements"
-    resources:
-      - path: SamWalkieTalkie/Images.xcassets
-      - path: SamWalkieTalkie/GoogleService-Info.plist
-        optional: true
-    entitlements:
-      path: SamWalkieTalkie/SamWalkieTalkie.entitlements
-    info:
-      path: SamWalkieTalkie/Info.plist
+          - "GoogleService-Info.plist"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.samwalkietalkie.app
         SWIFT_VERSION: "5.0"
+        CLANG_ENABLE_MODULES: "YES"
         SWIFT_OBJC_BRIDGING_HEADER: SamWalkieTalkie/SamWalkieTalkie-Bridging-Header.h
         INFOPLIST_FILE: SamWalkieTalkie/Info.plist
         CODE_SIGN_ENTITLEMENTS: SamWalkieTalkie/SamWalkieTalkie.entitlements
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_BITCODE: "NO"
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        OTHER_LDFLAGS:
+          - "$(inherited)"
+          - "-ObjC"
+          - "-lc++"
     dependencies:
       - target: SamLockScreenWidget
         embed: true
@@ -62,14 +69,11 @@ targets:
           - "*.plist"
           - "*.entitlements"
       - path: SamWalkieTalkie/SamLiveActivityBridge.swift
-    entitlements:
-      path: SamLockScreenWidget/SamLockScreenWidget.entitlements
-    info:
-      path: SamLockScreenWidget/Info.plist
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.samwalkietalkie.app.SamLockScreenWidget
         SWIFT_VERSION: "5.0"
+        CLANG_ENABLE_MODULES: "YES"
         INFOPLIST_FILE: SamLockScreenWidget/Info.plist
         CODE_SIGN_ENTITLEMENTS: SamLockScreenWidget/SamLockScreenWidget.entitlements
         SKIP_INSTALL: "YES"
