@@ -45,6 +45,9 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then
             echo "$KEYSTORE_B64" | base64 -d > apps/mobile/android/app/sam-release.keystore
           fi
+          if [ ! -f apps/mobile/android/app/debug.keystore ]; then
+            keytool -genkeypair -v -keystore apps/mobile/android/app/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          fi
           if [ -n "$GOOGLE_SERVICES_B64" ]; then
             echo "$GOOGLE_SERVICES_B64" | base64 -d > apps/mobile/android/app/google-services.json
           fi
@@ -77,9 +80,12 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run build:protocol
-      - name: Install CocoaPods
+      - name: Generate Xcode Project & Install CocoaPods
         working-directory: apps/mobile/ios
-        run: pod install --repo-update
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          pod install --repo-update
       - name: Import Apple Signing Certificate & Provisioning Profiles
         env:
           P12_B64: ${{ secrets.IOS_DIST_CERT_P12_B64 }}
@@ -102,20 +108,38 @@ jobs:
           if [ -n "$WIDGET_PROFILE_B64" ]; then
             echo "$WIDGET_PROFILE_B64" | base64 -d > ~/Library/MobileDevice/Provisioning\ Profiles/widget.mobileprovision
           fi
-      - name: Archive & Export IPA
+      - name: Archive & Export IPA (or Unsigned Build Verification)
         working-directory: apps/mobile/ios
+        env:
+          HAS_APPLE_CERTS: ${{ secrets.IOS_DIST_CERT_P12_B64 != '' }}
         run: |
-          xcodebuild -workspace SamWalkieTalkie.xcworkspace \
-            -scheme SamWalkieTalkie \
-            -configuration Release \
-            -sdk iphoneos \
-            -archivePath build/SamWalkieTalkie.xcarchive \
-            archive
-          xcodebuild -exportArchive \
-            -archivePath build/SamWalkieTalkie.xcarchive \
-            -exportPath build/ipa \
-            -exportOptionsPlist ExportOptions.plist
+          if [ "$HAS_APPLE_CERTS" = "true" ]; then
+            xcodebuild -workspace SamWalkieTalkie.xcworkspace \
+              -scheme SamWalkieTalkie \
+              -configuration Release \
+              -sdk iphoneos \
+              -archivePath build/SamWalkieTalkie.xcarchive \
+              archive
+            xcodebuild -exportArchive \
+              -archivePath build/SamWalkieTalkie.xcarchive \
+              -exportPath build/ipa \
+              -exportOptionsPlist ExportOptions.plist
+          else
+            echo "IOS_DIST_CERT_P12_B64 not configured yet; building unsigned Release verification archive (CODE_SIGNING_ALLOWED=NO)."
+            xcodebuild -workspace SamWalkieTalkie.xcworkspace \
+              -scheme SamWalkieTalkie \
+              -configuration Release \
+              -sdk iphoneos \
+              CODE_SIGN_IDENTITY="" \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGNING_ALLOWED=NO \
+              -archivePath build/SamWalkieTalkie-unsigned.xcarchive \
+              archive
+            mkdir -p build/ipa
+            cd build/SamWalkieTalkie-unsigned.xcarchive/Products/Applications
+            zip -r ../../../ipa/SamWalkieTalkie-unsigned.zip SamWalkieTalkie.app
+          fi
       - uses: actions/upload-artifact@v4
         with:
-          name: sam-walkie-talkie-ios-ipa
-          path: apps/mobile/ios/build/ipa/*.ipa
+          name: sam-walkie-talkie-ios
+          path: apps/mobile/ios/build/ipa/*

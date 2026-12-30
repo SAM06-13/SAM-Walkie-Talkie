@@ -1,4 +1,8 @@
 /**
+ * Pure TypeScript FIPS 180-4 SHA-256 implementation compatible with both Node.js and Hermes/React Native.
+ */
+export declare function sha256Hex(input: string): string;
+/**
  * Normalizes a coverage or channel code into an uppercase tactical identifier.
  */
 export declare function normalizeTacticalCode(raw: string): string;

@@ -2,6 +2,9 @@ import React
 import React_RCTAppDelegate
 import UIKit
 import UserNotifications
+#if canImport(FirebaseCore)
+import FirebaseCore
+#endif
 
 @main
 class AppDelegate: RCTAppDelegate {
@@ -9,6 +12,12 @@ class AppDelegate: RCTAppDelegate {
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil
     ) -> Bool {
+#if canImport(FirebaseCore)
+        if Bundle.main.path(forResource: "GoogleService-Info", ofType: "plist") != nil,
+           FirebaseApp.app() == nil {
+            FirebaseApp.configure()
+        }
+#endif
         self.moduleName = "SamWalkieTalkie"
         self.initialProps = [:]
 

@@ -21,6 +21,7 @@ export interface SignalingClientConfig {
  */
 export class SignalingClient {
   private readonly config: SignalingClientConfig;
+  private serverUrl: string;
   private ws: WebSocket | null = null;
   private reconnectAttempt = 0;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
@@ -30,6 +31,14 @@ export class SignalingClient {
 
   constructor(config: SignalingClientConfig) {
     this.config = config;
+    this.serverUrl = config.serverUrl;
+  }
+
+  public setServerUrl(nextUrl: string, reconnectNow = true): void {
+    this.serverUrl = nextUrl;
+    if (reconnectNow && !this.manuallyStopped) {
+      this.forceReconnect();
+    }
   }
 
   public connectAndJoin(params: {
@@ -99,7 +108,7 @@ export class SignalingClient {
     if (this.manuallyStopped) return;
     this.config.onStatusChange('CONNECTING');
 
-    const socket = new WebSocket(this.config.serverUrl);
+    const socket = new WebSocket(this.serverUrl);
     this.ws = socket;
 
     socket.onopen = () => {

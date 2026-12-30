@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import * as assert from 'node:assert/strict';
-import { composeRoomKey, hashChannelPasscode } from '@sam/protocol';
+import { createHash } from 'node:crypto';
+import { composeRoomKey, hashChannelPasscode, sha256Hex } from '@sam/protocol';
 import type WebSocket from 'ws';
 import { ChannelRegistry } from '../src/registry/ChannelRegistry';
 
@@ -9,6 +10,12 @@ function fakeSocket(): WebSocket {
 }
 
 describe('ChannelRegistry (coverage and closed-channel isolation)', () => {
+  it('matches Node crypto SHA-256 digest in pure TS protocol sha256Hex', () => {
+    const sample = 'SAM-PTT-V1:COV-CLARO-TAC:CH-CMD-02:9911';
+    const expected = createHash('sha256').update(sample).digest('hex');
+    assert.equal(sha256Hex(sample), expected);
+  });
+
   it('isolates peers across coverage providers and closed-channel passcodes', () => {
     const reg = new ChannelRegistry();
 

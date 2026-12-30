@@ -5,7 +5,7 @@ import ActivityKit
 
 /// Shared ActivityAttributes definition compiled into both the main app and SamLockScreenWidget extension.
 #if canImport(ActivityKit)
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
 public struct SamRadioActivityAttributes: ActivityAttributes {
     public struct ContentState: Codable, Hashable {
         public var speakerCallsign: String
@@ -59,7 +59,7 @@ final class SamLiveActivityBridge {
         let avatarPath = cacheAvatarToAppGroup(avatarDataUri)
 
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *) {
+        if #available(iOS 16.2, *) {
             let state = SamRadioActivityAttributes.ContentState(
                 speakerCallsign: speakerCallsign,
                 coverageCode: coverageCode,
@@ -88,7 +88,7 @@ final class SamLiveActivityBridge {
 
     func endAll() {
 #if canImport(ActivityKit)
-        if #available(iOS 16.1, *) {
+        if #available(iOS 16.2, *) {
             Task {
                 for act in Activity<SamRadioActivityAttributes>.activities {
                     await act.end(nil, dismissalPolicy: .immediate)

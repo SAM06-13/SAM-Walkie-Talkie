@@ -16,10 +16,13 @@ import {
 import { NativePttBridge } from '../services/NativePttBridge';
 import { startNetworkMonitor } from '../services/NetworkMonitor';
 import {
+  DEFAULT_SIGNALING_SERVER_URL,
   loadOrCreateOperatorProfile,
   loadRadioPrefs,
+  loadServerUrl,
   saveOperatorProfile,
   saveRadioPrefs,
+  saveServerUrl,
 } from '../services/ProfileStorage';
 import { SignalingClient } from '../services/SignalingClient';
 import { getTacticalToneWavBase64 } from '../services/TacticalToneSynthesizer';
@@ -33,9 +36,7 @@ export {
   DEFAULT_WAVEFORM_BINS,
 };
 
-const DEFAULT_SIGNALING_URL = 'wss://ptt.samwalkie.example/ws';
-
-export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_URL) {
+export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_SERVER_URL) {
   const [state, setState] = useState<RadioAppState>(() => createInitialRadioState(signalingUrl));
   const stateRef = useRef(state);
   stateRef.current = state;
@@ -160,17 +161,33 @@ export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_URL) {
     [releasePtt]
   );
 
-  const updateProfile = useCallback(async (callsign: string, avatarDataUri?: string) => {
-    const nextProfile: PeerProfile = {
-      peerId: stateRef.current.profile.peerId,
-      callsign: callsign.trim().toUpperCase().slice(0, 20) || stateRef.current.profile.callsign,
-      avatarDataUri,
-    };
-    await saveOperatorProfile(nextProfile);
-    setState((prev) => ({ ...prev, profile: nextProfile }));
-    signalingRef.current?.updateJoinParams({ profile: nextProfile });
-    signalingRef.current?.send({ type: 'profile:update', profile: nextProfile });
-  }, []);
+  const updateProfile = useCallback(
+    async (callsign: string, avatarDataUri?: string, nextServerUrl?: string) => {
+      const nextProfile: PeerProfile = {
+        peerId: stateRef.current.profile.peerId,
+        callsign:
+          callsign.trim().toUpperCase().slice(0, 20) || stateRef.current.profile.callsign,
+        avatarDataUri,
+      };
+      await saveOperatorProfile(nextProfile);
+      let resolvedUrl = stateRef.current.serverUrl;
+      if (nextServerUrl && nextServerUrl.trim() !== resolvedUrl) {
+        resolvedUrl = await saveServerUrl(nextServerUrl);
+      }
+      setState((prev) => ({
+        ...prev,
+        profile: nextProfile,
+        serverUrl: resolvedUrl,
+      }));
+      signalingRef.current?.updateJoinParams({ profile: nextProfile });
+      if (resolvedUrl !== stateRef.current.serverUrl) {
+        signalingRef.current?.setServerUrl(resolvedUrl);
+      } else {
+        signalingRef.current?.send({ type: 'profile:update', profile: nextProfile });
+      }
+    },
+    []
+  );
 
   useEffect(() => {
     let mounted = true;
@@ -336,12 +353,16 @@ export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_URL) {
     signalingRef.current = signaling;
 
     async function boot() {
-      const [profile, prefs, batteryPct] = await Promise.all([
+      const [profile, prefs, batteryPct, storedUrl] = await Promise.all([
         loadOrCreateOperatorProfile(),
         loadRadioPrefs(),
         NativePttBridge.getBatteryPct(),
+        loadServerUrl(),
       ]);
       if (!mounted) return;
+
+      const activeServerUrl = storedUrl || stateRef.current.serverUrl;
+      signaling.setServerUrl(activeServerUrl, false);
 
       const passcodeHash = prefs.channelPasscode?.trim()
         ? hashChannelPasscode(prefs.coverageId, prefs.channelId, prefs.channelPasscode)
@@ -350,6 +371,7 @@ export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_URL) {
       setState((prev) => ({
         ...prev,
         initialized: true,
+        serverUrl: activeServerUrl,
         profile,
         coverageId: prefs.coverageId,
         channelId: prefs.channelId,

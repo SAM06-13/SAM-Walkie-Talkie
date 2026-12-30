@@ -15,18 +15,21 @@ import { MONO_FONT, TACTICAL_COLORS } from '../theme/tacticalTheme';
 interface Props {
   visible: boolean;
   profile: PeerProfile;
-  onSave: (callsign: string, avatarDataUri?: string) => void;
+  serverUrl: string;
+  onSave: (callsign: string, avatarDataUri?: string, serverUrl?: string) => void;
   onClose: () => void;
 }
 
 export const ProfileSetupModal: React.FC<Props> = ({
   visible,
   profile,
+  serverUrl,
   onSave,
   onClose,
 }) => {
   const [callsign, setCallsign] = useState(profile.callsign);
   const [avatar, setAvatar] = useState<string | undefined>(profile.avatarDataUri);
+  const [draftServerUrl, setDraftServerUrl] = useState(serverUrl);
 
   const choosePhoto = async (src: 'camera' | 'gallery') => {
     const uri = await pickAvatarPhoto(src);
@@ -68,6 +71,17 @@ export const ProfileSetupModal: React.FC<Props> = ({
             style={styles.input}
           />
 
+          <Text style={styles.label}>SERVIDOR DE SEÑALIZACIÓN (WSS / WS)</Text>
+          <TextInput
+            value={draftServerUrl}
+            onChangeText={setDraftServerUrl}
+            autoCapitalize="none"
+            autoCorrect={false}
+            placeholder="wss://ptt.tudominio.com/ws"
+            placeholderTextColor={TACTICAL_COLORS.textMuted}
+            style={styles.input}
+          />
+
           <View style={styles.footer}>
             <TouchableOpacity style={styles.cancelBtn} onPress={onClose}>
               <Text style={styles.cancelText}>CERRAR</Text>
@@ -75,7 +89,7 @@ export const ProfileSetupModal: React.FC<Props> = ({
             <TouchableOpacity
               style={styles.saveBtn}
               onPress={() => {
-                onSave(callsign, avatar);
+                onSave(callsign, avatar, draftServerUrl);
                 onClose();
               }}
             >

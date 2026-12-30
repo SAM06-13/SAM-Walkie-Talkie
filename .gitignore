@@ -1,1 +1,23 @@
-node_modules
+# Dependencies & build caches
+node_modules/
+.gradle/
+**/build/
+packages/*/dist/
+apps/backend/dist/
+
+# Local IDE & OS files
+.DS_Store
+Thumbs.db
+*.log
+
+# Local secrets, keystores & native generated state
+apps/backend/.env
+apps/mobile/android/local.properties
+apps/mobile/android/app/sam-release.keystore
+apps/mobile/android/app/debug.keystore
+apps/mobile/android/app/google-services.json
+apps/mobile/ios/SamWalkieTalkie/GoogleService-Info.plist
+apps/mobile/ios/Pods/
+apps/mobile/ios/SamWalkieTalkie.xcodeproj/
+apps/mobile/ios/SamWalkieTalkie.xcworkspace/
+apps/mobile/ios/build/

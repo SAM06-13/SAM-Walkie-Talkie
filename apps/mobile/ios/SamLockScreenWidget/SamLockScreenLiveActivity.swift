@@ -1,6 +1,7 @@
 import ActivityKit
 import AppIntents
 import SwiftUI
+import UIKit
 import WidgetKit
 
 @available(iOS 17.0, *)
@@ -28,7 +29,8 @@ public struct SamLockScreenReplyIntent: AudioPlaybackIntent {
     }
 }
 
-@available(iOS 16.1, *)
+@available(iOS 16.2, *)
+@main
 struct SamLockScreenLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: SamRadioActivityAttributes.self) { context in

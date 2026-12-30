@@ -4,11 +4,36 @@ import { launchCamera, launchImageLibrary } from 'react-native-image-picker';
 
 const PROFILE_KEY = '@sam/operator_profile_v1';
 const RADIO_PREFS_KEY = '@sam/radio_channel_prefs_v1';
+const SERVER_URL_KEY = '@sam/signaling_server_url_v1';
+
+export const DEFAULT_SIGNALING_SERVER_URL = 'wss://ptt.samwalkie.example/ws';
 
 export interface StoredRadioPrefs {
   coverageId: string;
   channelId: string;
   channelPasscode?: string;
+}
+
+export async function loadServerUrl(): Promise<string> {
+  try {
+    const raw = await AsyncStorage.getItem(SERVER_URL_KEY);
+    if (raw && (raw.startsWith('wss://') || raw.startsWith('ws://'))) {
+      return raw;
+    }
+  } catch {
+    // Fallback
+  }
+  return DEFAULT_SIGNALING_SERVER_URL;
+}
+
+export async function saveServerUrl(url: string): Promise<string> {
+  const cleaned = url.trim();
+  const safe =
+    cleaned.startsWith('wss://') || cleaned.startsWith('ws://')
+      ? cleaned
+      : DEFAULT_SIGNALING_SERVER_URL;
+  await AsyncStorage.setItem(SERVER_URL_KEY, safe);
+  return safe;
 }
 
 function generateLocalPeerId(): string {

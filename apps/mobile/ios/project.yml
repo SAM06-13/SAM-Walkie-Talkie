@@ -1,0 +1,82 @@
+name: SamWalkieTalkie
+options:
+  bundleIdPrefix: com.samwalkietalkie
+  deploymentTarget:
+    iOS: "16.0"
+  usesTabs: false
+
+targets:
+  SamWalkieTalkie:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: SamWalkieTalkie
+        excludes:
+          - "Info.plist"
+          - "*.entitlements"
+    resources:
+      - path: SamWalkieTalkie/Images.xcassets
+      - path: SamWalkieTalkie/GoogleService-Info.plist
+        optional: true
+    entitlements:
+      path: SamWalkieTalkie/SamWalkieTalkie.entitlements
+    info:
+      path: SamWalkieTalkie/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.samwalkietalkie.app
+        SWIFT_VERSION: "5.0"
+        SWIFT_OBJC_BRIDGING_HEADER: SamWalkieTalkie/SamWalkieTalkie-Bridging-Header.h
+        INFOPLIST_FILE: SamWalkieTalkie/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SamWalkieTalkie/SamWalkieTalkie.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        ENABLE_BITCODE: "NO"
+    dependencies:
+      - target: SamLockScreenWidget
+        embed: true
+      - sdk: AVFoundation.framework
+      - sdk: PushKit.framework
+      - sdk: CallKit.framework
+      - sdk: UserNotifications.framework
+      - sdk: ActivityKit.framework
+        weak: true
+      - sdk: PushToTalk.framework
+        weak: true
+    postCompileScripts:
+      - name: Bundle React Native code and images
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          export NODE_BINARY=$(command -v node)
+          export ENTRY_FILE=index.js
+          "$PROJECT_DIR/../../../node_modules/react-native/scripts/react-native-xcode.sh"
+
+  SamLockScreenWidget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: "16.2"
+    sources:
+      - path: SamLockScreenWidget
+        excludes:
+          - "*.plist"
+          - "*.entitlements"
+      - path: SamWalkieTalkie/SamLiveActivityBridge.swift
+    entitlements:
+      path: SamLockScreenWidget/SamLockScreenWidget.entitlements
+    info:
+      path: SamLockScreenWidget/Info.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.samwalkietalkie.app.SamLockScreenWidget
+        SWIFT_VERSION: "5.0"
+        INFOPLIST_FILE: SamLockScreenWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: SamLockScreenWidget/SamLockScreenWidget.entitlements
+        SKIP_INSTALL: "YES"
+    dependencies:
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+      - sdk: ActivityKit.framework
+        weak: true
+      - sdk: AppIntents.framework
+        weak: true

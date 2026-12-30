@@ -15,7 +15,7 @@ interface Props {
   onPressPtt: () => void;
   onReleasePtt: () => void;
   onSelectChannel: (coverageId: string, channelId: string, passcode: string) => void;
-  onSaveProfile: (callsign: string, avatarDataUri?: string) => void;
+  onSaveProfile: (callsign: string, avatarDataUri?: string, serverUrl?: string) => void;
   onOpenLockPreview: () => void;
 }
 
@@ -77,6 +77,7 @@ export const RadioConsoleScreen: React.FC<Props> = ({
         <ProfileSetupModal
           visible={profileModalOpen}
           profile={state.profile}
+          serverUrl={state.serverUrl}
           onSave={onSaveProfile}
           onClose={() => setProfileModalOpen(false)}
         />

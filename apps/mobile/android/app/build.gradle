@@ -1,10 +1,19 @@
 apply plugin: "com.android.application"
 apply plugin: "org.jetbrains.kotlin.android"
 apply plugin: "com.facebook.react"
-apply plugin: "com.google.gms.google-services"
+
+react {
+    root = file("../../")
+    reactNativeDir = file("../../../../node_modules/react-native")
+    codegenDir = file("../../../../node_modules/@react-native/codegen")
+    cliFile = file("../../../../node_modules/react-native/cli.js")
+    hermesCommand = "../../node_modules/react-native/sdks/hermesc/%OS-BIN%/hermesc"
+    autolinkLibrariesWithApp()
+}
+
+def enableProguardInReleaseBuilds = true
 
 android {
-    ndkVersion rootProject.ext.ndkVersion
     buildToolsVersion rootProject.ext.buildToolsVersion
     compileSdk rootProject.ext.compileSdkVersion
 
@@ -25,11 +34,16 @@ android {
             keyPassword 'android'
         }
         release {
-            if (project.hasProperty('SAM_UPLOAD_STORE_FILE')) {
+            if (project.hasProperty('SAM_UPLOAD_STORE_FILE') && file(SAM_UPLOAD_STORE_FILE).exists()) {
                 storeFile file(SAM_UPLOAD_STORE_FILE)
-                storePassword System.getenv("SAM_KEYSTORE_PASSWORD") ?: ""
+                storePassword System.getenv("SAM_KEYSTORE_PASSWORD") ?: "samwalkietalkie2026"
                 keyAlias System.getenv("SAM_KEY_ALIAS") ?: "sam_release"
-                keyPassword System.getenv("SAM_KEY_PASSWORD") ?: ""
+                keyPassword System.getenv("SAM_KEY_PASSWORD") ?: "samwalkietalkie2026"
+            } else if (file('sam-release.keystore').exists()) {
+                storeFile file('sam-release.keystore')
+                storePassword System.getenv("SAM_KEYSTORE_PASSWORD") ?: "samwalkietalkie2026"
+                keyAlias System.getenv("SAM_KEY_ALIAS") ?: "sam_release"
+                keyPassword System.getenv("SAM_KEY_PASSWORD") ?: "samwalkietalkie2026"
             }
         }
     }
@@ -39,8 +53,12 @@ android {
             signingConfig signingConfigs.debug
         }
         release {
-            signingConfig signingConfigs.release
-            minifyEnabled true
+            if (signingConfigs.release.storeFile != null) {
+                signingConfig signingConfigs.release
+            } else {
+                signingConfig signingConfigs.debug
+            }
+            minifyEnabled enableProguardInReleaseBuilds
             shrinkResources true
             proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
@@ -57,7 +75,18 @@ android {
 
 dependencies {
     implementation("com.facebook.react:react-android")
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
     implementation("com.google.firebase:firebase-messaging-ktx:24.1.0")
+}
+
+if (file("google-services.json").exists()) {
+    apply plugin: "com.google.gms.google-services"
+} else {
+    logger.warn("[SamWalkieTalkie] google-services.json not found in android/app/; skipping Google Services Gradle plugin.")
 }

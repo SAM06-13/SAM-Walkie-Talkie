@@ -35,7 +35,9 @@ export const App: React.FC<RootAppProps> = ({
       onPressPtt={pressPtt}
       onReleasePtt={releasePtt}
       onSelectChannel={(cov, ch, pin) => void switchCoverageAndChannel(cov, ch, pin)}
-      onSaveProfile={(callsign, avatar) => void updateProfile(callsign, avatar)}
+      onSaveProfile={(callsign, avatar, serverUrl) =>
+        void updateProfile(callsign, avatar, serverUrl)
+      }
       onOpenLockPreview={() => setLockOverlayVisible(true)}
     />
   );

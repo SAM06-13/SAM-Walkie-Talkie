@@ -25,6 +25,11 @@
     "react-native-webrtc": "^124.0.4"
   },
   "devDependencies": {
+    "@react-native-community/cli": "^15.0.1",
+    "@react-native-community/cli-platform-android": "^15.0.1",
+    "@react-native-community/cli-platform-ios": "^15.0.1",
+    "@react-native/babel-preset": "0.78.1",
+    "@react-native/metro-config": "0.78.1",
     "@types/node": "^22.13.10",
     "@types/react": "^19.0.10",
     "tsx": "^4.19.3",

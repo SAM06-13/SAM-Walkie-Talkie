@@ -7,6 +7,7 @@ const workspaceRoot = path.resolve(projectRoot, '../..');
 const config = {
   watchFolders: [workspaceRoot],
   resolver: {
+    unstable_enableSymlinks: true,
     nodeModulesPaths: [
       path.resolve(projectRoot, 'node_modules'),
       path.resolve(workspaceRoot, 'node_modules'),
