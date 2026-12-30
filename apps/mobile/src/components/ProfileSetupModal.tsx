@@ -1,5 +1,5 @@
 import { PeerProfile } from '@sam/protocol';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Image,
   Modal,
@@ -30,6 +30,12 @@ export const ProfileSetupModal: React.FC<Props> = ({
   const [callsign, setCallsign] = useState(profile.callsign);
   const [avatar, setAvatar] = useState<string | undefined>(profile.avatarDataUri);
   const [draftServerUrl, setDraftServerUrl] = useState(serverUrl);
+
+  useEffect(() => {
+    setCallsign(profile.callsign);
+    setAvatar(profile.avatarDataUri);
+    setDraftServerUrl(serverUrl);
+  }, [visible, profile.callsign, profile.avatarDataUri, serverUrl]);
 
   const choosePhoto = async (src: 'camera' | 'gallery') => {
     const uri = await pickAvatarPhoto(src);

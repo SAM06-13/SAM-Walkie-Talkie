@@ -12,6 +12,7 @@ export interface BackendConfig {
   heartbeatTimeoutMs: number;
   fcmProjectId?: string;
   fcmServiceAccountJsonPath?: string;
+  fcmServiceAccountJson?: string;
   apnsBundleId: string;
   apnsTeamId?: string;
   apnsKeyId?: string;
@@ -44,6 +45,8 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): BackendConfig 
     heartbeatTimeoutMs: Number(env.HEARTBEAT_TIMEOUT_MS ?? 25_000),
     fcmProjectId: env.FCM_PROJECT_ID || undefined,
     fcmServiceAccountJsonPath: env.FCM_SERVICE_ACCOUNT_JSON_PATH || undefined,
+    fcmServiceAccountJson:
+      env.FCM_SERVICE_ACCOUNT_JSON || env.FCM_SERVICE_ACCOUNT_JSON_BASE64 || undefined,
     apnsBundleId: env.APNS_BUNDLE_ID ?? 'com.samwalkietalkie.app',
     apnsTeamId: env.APNS_TEAM_ID || undefined,
     apnsKeyId: env.APNS_KEY_ID || undefined,

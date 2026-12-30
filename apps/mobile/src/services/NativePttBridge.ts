@@ -1,3 +1,4 @@
+import { DevicePushRegistration } from '@sam/protocol';
 import { NativeEventEmitter, NativeModules, Platform } from 'react-native';
 import HapticFeedback from 'react-native-haptic-feedback';
 
@@ -101,6 +102,41 @@ export const NativePttBridge = {
     if (Platform.OS === 'android' && NativeSamPtt?.requestBatteryOptimizationExemption) {
       await NativeSamPtt.requestBatteryOptimizationExemption();
     }
+  },
+
+  async getPushRegistration(): Promise<DevicePushRegistration | undefined> {
+    try {
+      if (Platform.OS === 'android') {
+        // Dynamic require keeps @react-native-firebase/messaging isolated from Node test runners
+        const messagingMod = require('@react-native-firebase/messaging');
+        const messagingFn = messagingMod?.default ?? messagingMod;
+        if (typeof messagingFn === 'function') {
+          const instance = messagingFn();
+          if (typeof instance.hasPermission === 'function') {
+            const authStatus = await instance.hasPermission();
+            if (authStatus === -1 && typeof instance.requestPermission === 'function') {
+              await instance.requestPermission().catch(() => undefined);
+            }
+          }
+          if (typeof instance.getToken === 'function') {
+            const fcmToken = await instance.getToken();
+            if (typeof fcmToken === 'string' && fcmToken.trim().length > 0) {
+              return {
+                platform: 'android',
+                fcmToken: fcmToken.trim(),
+              };
+            }
+          }
+        }
+      } else if (Platform.OS === 'ios') {
+        return {
+          platform: 'ios',
+        };
+      }
+    } catch {
+      // Non-fatal if Firebase/Play Services is unavailable on device or simulator
+    }
+    return undefined;
   },
 
   triggerHaptic(type: HapticEventType): void {

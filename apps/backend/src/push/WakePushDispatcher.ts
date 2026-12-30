@@ -43,7 +43,7 @@ export interface ApnsPttPushRequest {
  */
 export class WakePushDispatcher {
   private readonly config: BackendConfig;
-  private fcmServiceAccount?: { client_email: string; private_key: string };
+  private fcmServiceAccount?: { client_email: string; private_key: string; project_id?: string };
   private cachedFcmAccessToken?: { token: string; expiresAtMs: number };
   private apnsPrivateKey?: KeyObject;
 
@@ -153,7 +153,8 @@ export class WakePushDispatcher {
   }
 
   private async sendFcm(payload: FcmWakePayload): Promise<boolean> {
-    if (!this.config.fcmProjectId || !this.fcmServiceAccount) {
+    const projectId = this.config.fcmProjectId ?? this.fcmServiceAccount?.project_id;
+    if (!projectId || !this.fcmServiceAccount) {
       return false;
     }
 
@@ -164,7 +165,7 @@ export class WakePushDispatcher {
         const req = https.request(
           {
             hostname: 'fcm.googleapis.com',
-            path: `/v1/projects/${this.config.fcmProjectId}/messages:send`,
+            path: `/v1/projects/${projectId}/messages:send`,
             method: 'POST',
             headers: {
               Authorization: `Bearer ${accessToken}`,
@@ -234,12 +235,37 @@ export class WakePushDispatcher {
   }
 
   private loadCredentialsIfPresent(): void {
-    if (
+    if (this.config.fcmServiceAccountJson) {
+      try {
+        const trimmed = this.config.fcmServiceAccountJson.trim();
+        const decoded = trimmed.startsWith('{')
+          ? trimmed
+          : Buffer.from(trimmed, 'base64').toString('utf8');
+        const parsed = JSON.parse(decoded) as {
+          client_email?: string;
+          private_key?: string;
+          project_id?: string;
+        };
+        if (parsed.client_email && parsed.private_key) {
+          this.fcmServiceAccount = {
+            client_email: parsed.client_email,
+            private_key: parsed.private_key,
+            project_id: parsed.project_id,
+          };
+        }
+      } catch (err) {
+        console.warn('[WakePushDispatcher] Failed to parse FCM_SERVICE_ACCOUNT_JSON:', err);
+      }
+    } else if (
       this.config.fcmServiceAccountJsonPath &&
       fs.existsSync(this.config.fcmServiceAccountJsonPath)
     ) {
-      const raw = fs.readFileSync(this.config.fcmServiceAccountJsonPath, 'utf8');
-      this.fcmServiceAccount = JSON.parse(raw);
+      try {
+        const raw = fs.readFileSync(this.config.fcmServiceAccountJsonPath, 'utf8');
+        this.fcmServiceAccount = JSON.parse(raw);
+      } catch (err) {
+        console.warn('[WakePushDispatcher] Failed to read FCM service account file:', err);
+      }
     }
 
     if (this.config.apnsP8KeyPath && fs.existsSync(this.config.apnsP8KeyPath)) {

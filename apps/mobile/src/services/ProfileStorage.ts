@@ -6,7 +6,41 @@ const PROFILE_KEY = '@sam/operator_profile_v1';
 const RADIO_PREFS_KEY = '@sam/radio_channel_prefs_v1';
 const SERVER_URL_KEY = '@sam/signaling_server_url_v1';
 
-export const DEFAULT_SIGNALING_SERVER_URL = 'wss://ptt.samwalkie.example/ws';
+export const DEFAULT_SIGNALING_SERVER_URL = 'wss://sam-walkie-talkie-signaling.onrender.com/ws';
+
+const OBSOLETE_SIGNALING_HOSTS = [
+  'ptt.samwalkie.example',
+  '.app.lhr.life',
+  '.trycloudflare.com',
+];
+
+function isObsoleteServerUrl(url: string): boolean {
+  const lower = url.toLowerCase();
+  return OBSOLETE_SIGNALING_HOSTS.some((suffix) => lower.includes(suffix));
+}
+
+function normalizeServerUrl(raw: string): string | null {
+  let cleaned = raw.trim();
+  if (!cleaned) return null;
+  if (cleaned.startsWith('https://')) {
+    cleaned = `wss://${cleaned.slice('https://'.length)}`;
+  } else if (cleaned.startsWith('http://')) {
+    cleaned = `ws://${cleaned.slice('http://'.length)}`;
+  }
+  if (!cleaned.startsWith('wss://') && !cleaned.startsWith('ws://')) {
+    return null;
+  }
+  // Ensure bare host URLs include the /ws signaling path expected by backend
+  const schemeEnd = cleaned.indexOf('://') + 3;
+  const pathStart = cleaned.indexOf('/', schemeEnd);
+  if (pathStart === -1) {
+    return `${cleaned}/ws`;
+  }
+  if (pathStart === cleaned.length - 1) {
+    return `${cleaned}ws`;
+  }
+  return cleaned;
+}
 
 export interface StoredRadioPrefs {
   coverageId: string;
@@ -17,8 +51,15 @@ export interface StoredRadioPrefs {
 export async function loadServerUrl(): Promise<string> {
   try {
     const raw = await AsyncStorage.getItem(SERVER_URL_KEY);
-    if (raw && (raw.startsWith('wss://') || raw.startsWith('ws://'))) {
-      return raw;
+    if (raw) {
+      if (isObsoleteServerUrl(raw)) {
+        await AsyncStorage.setItem(SERVER_URL_KEY, DEFAULT_SIGNALING_SERVER_URL).catch(() => undefined);
+        return DEFAULT_SIGNALING_SERVER_URL;
+      }
+      const normalized = normalizeServerUrl(raw);
+      if (normalized) {
+        return normalized;
+      }
     }
   } catch {
     // Fallback
@@ -27,11 +68,7 @@ export async function loadServerUrl(): Promise<string> {
 }
 
 export async function saveServerUrl(url: string): Promise<string> {
-  const cleaned = url.trim();
-  const safe =
-    cleaned.startsWith('wss://') || cleaned.startsWith('ws://')
-      ? cleaned
-      : DEFAULT_SIGNALING_SERVER_URL;
+  const safe = normalizeServerUrl(url) ?? DEFAULT_SIGNALING_SERVER_URL;
   await AsyncStorage.setItem(SERVER_URL_KEY, safe);
   return safe;
 }

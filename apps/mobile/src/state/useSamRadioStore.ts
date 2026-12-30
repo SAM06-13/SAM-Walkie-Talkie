@@ -390,6 +390,10 @@ export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_SERVER_URL) {
         avatarDataUri: profile.avatarDataUri,
       });
 
+      const pushRegistration = await Promise.race([
+        NativePttBridge.getPushRegistration().catch(() => undefined),
+        new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2500)),
+      ]);
       signaling.connectAndJoin({
         profile,
         coverageId: prefs.coverageId,
@@ -397,6 +401,7 @@ export function useSamRadioStore(signalingUrl = DEFAULT_SIGNALING_SERVER_URL) {
         channelPasscodeHash: passcodeHash,
         networkType: stateRef.current.telemetry.networkType,
         batteryPct,
+        pushRegistration,
       });
 
       unsubNet = startNetworkMonitor((networkType, isConnected) => {
