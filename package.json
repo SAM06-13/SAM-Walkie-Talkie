@@ -1,0 +1,24 @@
+{
+  "name": "sam-walkie-talkie",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sam Walkie Talkie — Tactical Encrypted Push-to-Talk (PTT) cross-platform app & signaling backend",
+  "workspaces": [
+    "packages/*",
+    "apps/backend",
+    "apps/mobile"
+  ],
+  "scripts": {
+    "typecheck:protocol": "npm --workspace=@sam/protocol run typecheck",
+    "build:protocol": "npm --workspace=@sam/protocol run build",
+    "typecheck:backend": "npm --workspace=@sam/backend run typecheck",
+    "test:backend": "npm --workspace=@sam/backend test",
+    "typecheck:mobile": "npm --workspace=@sam/mobile run typecheck",
+    "test:mobile": "npm --workspace=@sam/mobile test",
+    "dev:backend": "npm --workspace=@sam/backend run dev",
+    "test:all": "npm run build:protocol && npm run typecheck:backend && npm run test:backend && npm run typecheck:mobile && npm run test:mobile"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

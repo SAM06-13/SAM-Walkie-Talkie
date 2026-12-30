@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="sam_bg_matte">#0D100D</color>
+    <color name="sam_panel">#151A15</color>
+    <color name="sam_olive">#6B8E23</color>
+    <color name="sam_amber">#FFB000</color>
+    <color name="sam_crimson">#E63946</color>
+    <color name="sam_text_primary">#EEF2E9</color>
+</resources>

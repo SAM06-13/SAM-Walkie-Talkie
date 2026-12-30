@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Sam Walkie Talkie</string>
+    <string name="ptt_channel_name">Sam PTT Radio En Vivo</string>
+    <string name="ptt_channel_desc">Canal persistente de comunicación táctica Push-to-Talk y despertar en pantalla bloqueada.</string>
+</resources>

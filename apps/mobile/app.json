@@ -1,0 +1,45 @@
+{
+  "name": "SamWalkieTalkie",
+  "displayName": "Sam Walkie Talkie",
+  "expo": {
+    "name": "Sam Walkie Talkie",
+    "slug": "sam-walkie-talkie",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.samwalkietalkie.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0D100D"
+      },
+      "permissions": [
+        "RECORD_AUDIO",
+        "CAMERA",
+        "READ_MEDIA_IMAGES",
+        "FOREGROUND_SERVICE",
+        "FOREGROUND_SERVICE_MICROPHONE",
+        "FOREGROUND_SERVICE_MEDIA_PLAYBACK",
+        "WAKE_LOCK",
+        "USE_FULL_SCREEN_INTENT",
+        "POST_NOTIFICATIONS",
+        "MODIFY_AUDIO_SETTINGS",
+        "ACCESS_NETWORK_STATE",
+        "INTERNET",
+        "VIBRATE",
+        "RECEIVE_BOOT_COMPLETED"
+      ]
+    },
+    "ios": {
+      "bundleIdentifier": "com.samwalkietalkie.app",
+      "supportsTablet": false,
+      "infoPlist": {
+        "UIBackgroundModes": ["audio", "voip", "remote-notification", "push-to-talk"],
+        "NSMicrophoneUsageDescription": "Sam Walkie Talkie necesita el micrófono para transmitir voz Push-to-Talk de baja latencia.",
+        "NSCameraUsageDescription": "Usa la cámara para capturar tu foto de operador.",
+        "NSPhotoLibraryUsageDescription": "Selecciona una imagen de perfil desde tu galería."
+      }
+    }
+  }
+}
