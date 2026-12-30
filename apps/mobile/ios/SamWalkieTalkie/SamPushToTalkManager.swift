@@ -36,7 +36,7 @@ final class SamPushToTalkManager: NSObject {
                     )
                     self.ptChannelManager = manager
                     let descriptor = PTChannelDescriptor(name: channelLabel, image: speakerImage)
-                    try await manager.requestJoinChannel(channelUUID: channelUUID, descriptor: descriptor)
+                    manager.requestJoinChannel(channelUUID: channelUUID, descriptor: descriptor)
                 } catch {
                     NSLog("[SamPTT] PTChannelManager unavailable (fallback to Audio/VoIP): %@", error.localizedDescription)
                 }
@@ -87,6 +87,22 @@ extension SamPushToTalkManager: PTChannelManagerDelegate, PTChannelRestorationDe
 
     func channelManager(_ channelManager: PTChannelManager, didLeaveChannel channelUUID: UUID, reason: PTChannelLeaveReason) {
         NSLog("[SamPTT] Left system PTT channel")
+    }
+
+    func channelManager(_ channelManager: PTChannelManager, failedToJoinChannel channelUUID: UUID, error: Error) {
+        NSLog("[SamPTT] Failed to join channel: %@", error.localizedDescription)
+    }
+
+    func channelManager(_ channelManager: PTChannelManager, failedToLeaveChannel channelUUID: UUID, error: Error) {
+        NSLog("[SamPTT] Failed to leave channel: %@", error.localizedDescription)
+    }
+
+    func channelManager(_ channelManager: PTChannelManager, failedToBeginTransmittingInChannel channelUUID: UUID, error: Error) {
+        NSLog("[SamPTT] Failed to begin transmitting: %@", error.localizedDescription)
+    }
+
+    func channelManager(_ channelManager: PTChannelManager, failedToStopTransmittingInChannel channelUUID: UUID, error: Error) {
+        NSLog("[SamPTT] Failed to stop transmitting: %@", error.localizedDescription)
     }
 
     func channelManager(_ channelManager: PTChannelManager, channelUUID: UUID, didBeginTransmittingFrom source: PTChannelTransmitRequestSource) {
